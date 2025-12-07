@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Darshan 💙 Dhashini – Heart Catch</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #ffd1e8 0, transparent 55%),
+                  radial-gradient(circle at bottom right, #c7bfff 0, transparent 55%),
+                  #12061e;
+      color: #fff6ff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      height: 100vh;
+      padding-top: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    h1 {
+      font-size: 1.2rem;
+      margin: 4px 0;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: #fbb6e6;
+      margin-bottom: 8px;
+      text-align: center;
+      max-width: 380px;
+      padding: 0 8px;
+    }
+
+    .controls {
+      font-size: 0.8rem;
+      color: #d3cfff;
+      margin-bottom: 6px;
+      text-align: center;
+      padding: 0 8px;
+    }
+
+    canvas {
+      background: rgba(10, 5, 25, 0.95);
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 18px 35px rgba(0, 0, 0, 0.5);
+      touch-action: none;
+    }
+
+    .scoreboard {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 0 8px;
+    }
+
+    .scoreboard span {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .buttons {
+      margin-top: 6px;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    button {
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff8ac9, #b794ff);
+      color: #fff6ff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Win message in the middle */
+    #winMessage {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.4);
+      font-size: 1.6rem;
+      text-align: center;
+      color: #ffb3df;
+      font-weight: bold;
+      display: none;
+      text-shadow: 0 0 12px #ff6fb5, 0 0 22px #ff6fb5;
+      pointer-events: none;
+      z-index: 20;
+      animation: pop 0.8s ease forwards;
+      padding: 0 10px;
+    }
+
+    @keyframes pop {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+
+    /* Mobile touch controls */
+    .touch-controls {
+      margin-top: 8px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .touch-btn {
+      flex: 1;
+      padding: 10px 0;
+      font-size: 1.1rem;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff6ff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      touch-action: none;
+    }
+
+    .touch-btn:active {
+      transform: translateY(1px);
+    }
+
+    @media (min-width: 700px) {
+      h1 { font-size: 1.3rem; }
+      .subtitle { font-size: 0.85rem; }
+      .controls { font-size: 0.85rem; }
+      .scoreboard { font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Darshan 💙 Dhashini – Heart Catch</h1>
+  <div class="subtitle">
+    Dhashini, catch 20 of Darshan’s hearts before the time runs out 💘⏳
+  </div>
+
+  <div class="controls">
+    On laptop: <b>◀ / ▶</b> or <b>A / D</b> • On phone: use the buttons below 👇
+  </div>
+
+  <!-- Hidden images -->
+  <img id="darshanImg" src="darshan.png" alt="" style="display:none;" />
+  <img id="dhashiniImg" src="dhashini.png" alt="" style="display:none;" />
+
+  <!-- Win text -->
+  <div id="winMessage">YOU WON WIFEYYY 💖✨✨✨</div>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <div class="scoreboard">
+    <span>Hearts Caught: <span id="score">0</span></span>
+    <span>Missed: <span id="missed">0</span></span>
+    <span>Time: <span id="time">60</span>s</span>
+    <span id="message">Press “Start Game” when you’re ready 💞</span>
+  </div>
+
+  <div class="buttons">
+    <button id="startBtn">Start Game</button>
+    <button id="restartBtn">Restart</button>
+  </div>
+
+  <!-- Touch controls -->
+  <div class="touch-controls">
+    <button class="touch-btn" id="leftTouch">◀ Move Left</button>
+    <button class="touch-btn" id="rightTouch">Move Right ▶</button>
+  </div>
+
+  <!-- Background music -->
+  <audio id="bgm" loop>
+    <source src="dude_oorum_blood.mp3" type="audio/mpeg" />
+  </audio>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const scoreEl = document.getElementById("score");
+    const missedEl = document.getElementById("missed");
+    const msgEl = document.getElementById("message");
+    const timeEl = document.getElementById("time");
+    const startBtn = document.getElementById("startBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const winMessage = document.getElementById("winMessage");
+    const bgm = document.getElementById("bgm");
+
+    const leftTouch = document.getElementById("leftTouch");
+    const rightTouch = document.getElementById("rightTouch");
+
+    const darshanImg = document.getElementById("darshanImg");
+    const dhashiniImg = document.getElementById("dhashiniImg");
+
+    // Base resolution
+    const BASE_WIDTH = 520;
+    const BASE_HEIGHT = 360;
+
+    let scale = 1;
+
+    function resizeCanvas() {
+      const maxWidth = Math.min(window.innerWidth * 0.95, 520);
+      scale = maxWidth / BASE_WIDTH;
+      canvas.width = BASE_WIDTH * scale;
+      canvas.height = BASE_HEIGHT * scale;
+
+      dhashini.y = canvas.height - 40 * scale;
+      darshan.y = 50 * scale;
+      dhashini.x = canvas.width / 2 - playerWidth / 2;
+      darshan.x = canvas.width / 2;
+      applyScaleValues();
+    }
+
+    let playerWidth = 70;
+    let playerHeight = 14;
+    let playerSpeed = 4;
+    const targetScore = 20;
+    const totalTime = 60;
+
+    const dhashini = { x: 0, y: 0, color: "#ff87b3" };
+    const darshan = { x: 0, y: 0 };
+
+    let leftPressed = false;
+    let rightPressed = false;
+
+    let hearts = [];
+    let heartTimer = 0;
+    let score = 0;
+    let missed = 0;
+    let timeLeft = totalTime;
+
+    let gameRunning = false;
+    let gameOver = false;
+    let timerInterval = null;
+
+    // sparkles
+    let sparkles = [];
+    let isWin = false;
+
+    function applyScaleValues() {
+      playerWidth = 70 * scale;
+      playerHeight = 14 * scale;
+      playerSpeed = 4.5 * scale; // slightly faster for more challenge
+    }
+
+    function createSparkles() {
+      sparkles = [];
+      for (let i = 0; i < 80; i++) {
+        sparkles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * (canvas.height / 2),
+          vy: (1 + Math.random() * 2) * scale,
+          size: (2 + Math.random() * 3) * scale,
+          alpha: 1,
+          decay: 0.01 + Math.random() * 0.02
+        });
+      }
+    }
+
+    function drawSparkles() {
+      if (!isWin) return;
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const s = sparkles[i];
+        s.y += s.vy;
+        s.alpha -= s.decay;
+        if (s.alpha <= 0) {
+          sparkles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = s.alpha;
+        ctx.fillStyle = "#ffe082";
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function resetState() {
+      applyScaleValues();
+      dhashini.x = canvas.width / 2 - playerWidth / 2;
+      dhashini.y = canvas.height - 40 * scale;
+      darshan.x = canvas.width / 2;
+      darshan.y = 50 * scale;
+
+      hearts = [];
+      heartTimer = 0;
+      score = 0;
+      missed = 0;
+      timeLeft = totalTime;
+      scoreEl.textContent = score;
+      missedEl.textContent = missed;
+      timeEl.textContent = timeLeft;
+      gameRunning = false;
+      gameOver = false;
+      isWin = false;
+      sparkles = [];
+      winMessage.style.display = "none";
+      msgEl.textContent = "Press “Start Game” when you’re ready 💞";
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      bgm.pause();
+      bgm.currentTime = 0;
+    }
+
+    function startGame() {
+      resetState();
+      gameRunning = true;
+      msgEl.textContent = "Catch as many hearts as you can! 💗";
+      bgm.play().catch(() => {});
+      timerInterval = setInterval(() => {
+        if (!gameRunning) return;
+        timeLeft--;
+        if (timeLeft < 0) timeLeft = 0;
+        timeEl.textContent = timeLeft;
+        if (timeLeft <= 0) {
+          endGame("time");
+        }
+      }, 1000);
+    }
+
+    function endGame(reason) {
+      gameRunning = false;
+      gameOver = true;
+      hearts = [];
+
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      bgm.pause();
+
+      if (reason === "win") {
+        isWin = true;
+        createSparkles();
+        winMessage.style.display = "block";
+        msgEl.textContent = "She won with pure skill 😍";
+      } else {
+        isWin = false;
+        msgEl.textContent = "Time’s up! But Darshan still loves you nonstop 🥹";
+      }
+    }
+
+    function spawnHeart() {
+      const x = 20 * scale + Math.random() * (canvas.width - 40 * scale);
+      const speed = (1.2 + Math.random() * 1.7) * scale; // faster for more challenge
+      hearts.push({ x, y: 20 * scale, speed });
+    }
+
+    function drawHeart(h) {
+      ctx.font = 18 * scale + "px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ff77b0";
+      ctx.fillText("❤️", h.x, h.y);
+    }
+
+    function updateHearts() {
+      const imgSize = 60 * scale;
+      const cx = dhashini.x + playerWidth / 2;
+      const cy = dhashini.y - imgSize / 2; // center of her photo
+      const catchRadius = (imgSize * 0.55); // a bit generous
+
+      for (let i = hearts.length - 1; i >= 0; i--) {
+        let h = hearts[i];
+        h.y += h.speed;
+
+        // Circle collision with her face
+        const dx = h.x - cx;
+        const dy = h.y - cy;
+        if (dx * dx + dy * dy <= catchRadius * catchRadius) {
+          score++;
+          scoreEl.textContent = score;
+          msgEl.textContent = "She caught Darshan's heart 😍";
+          hearts.splice(i, 1);
+
+          if (score >= targetScore && !gameOver) {
+            endGame("win");
+          }
+          continue;
+        }
+
+        if (h.y > canvas.height + 20 * scale) {
+          missed++;
+          missedEl.textContent = missed;
+          msgEl.textContent = "A heart fell... but love didn’t 💗";
+          hearts.splice(i, 1);
+        }
+      }
+    }
+
+    function updatePlayer() {
+      if (leftPressed) dhashini.x -= playerSpeed;
+      if (rightPressed) dhashini.x += playerSpeed;
+      dhashini.x = Math.max(0, Math.min(canvas.width - playerWidth, dhashini.x));
+    }
+
+    function drawDhashini() {
+      const imgSize = 60 * scale;
+      const centerX = dhashini.x + playerWidth / 2;
+      const centerY = dhashini.y - imgSize / 2;
+
+      if (dhashiniImg.complete && dhashiniImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, imgSize / 2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(
+          dhashiniImg,
+          centerX - imgSize / 2,
+          centerY - imgSize / 2,
+          imgSize,
+          imgSize
+        );
+        ctx.restore();
+      } else {
+        ctx.fillStyle = dhashini.color;
+        ctx.fillRect(dhashini.x, dhashini.y, playerWidth, playerHeight);
+      }
+    }
+
+    function drawDarshan() {
+      const imgSize = 60 * scale;
+      if (darshanImg.complete && darshanImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(darshan.x, darshan.y, imgSize / 2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(
+          darshanImg,
+          darshan.x - imgSize / 2,
+          darshan.y - imgSize / 2,
+          imgSize,
+          imgSize
+        );
+        ctx.restore();
+      } else {
+        ctx.font = 14 * scale + "px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#7dd3fc";
+        ctx.fillText("Darshan 💙", darshan.x, darshan.y - 10 * scale);
+      }
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.globalAlpha = 0.06;
+      ctx.fillStyle = "#ffffff";
+      ctx.font = 42 * scale + "px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText("Darshan ❤️ Dhashini", canvas.width / 2, canvas.height / 2);
+      ctx.restore();
+
+      drawDarshan();
+      drawDhashini();
+
+      if (gameRunning && !gameOver) {
+        heartTimer++;
+        if (heartTimer > 45) { // more frequent hearts
+          spawnHeart();
+          heartTimer = 0;
+        }
+        hearts.forEach(drawHeart);
+        updateHearts();
+        updatePlayer();
+      } else {
+        hearts.forEach(drawHeart);
+      }
+
+      drawSparkles();
+      requestAnimationFrame(loop);
+    }
+
+    // Keyboard controls
+    document.addEventListener("keydown", (e) => {
+      if (["ArrowLeft", "a", "A"].includes(e.key)) leftPressed = true;
+      if (["ArrowRight", "d", "D"].includes(e.key)) rightPressed = true;
+    });
+
+    document.addEventListener("keyup", (e) => {
+      if (["ArrowLeft", "a", "A"].includes(e.key)) leftPressed = false;
+      if (["ArrowRight", "d", "D"].includes(e.key)) rightPressed = false;
+    });
+
+    // Touch controls
+    function handleTouchStartLeft(e) {
+      e.preventDefault();
+      leftPressed = true;
+    }
+    function handleTouchEndLeft(e) {
+      e.preventDefault();
+      leftPressed = false;
+    }
+    function handleTouchStartRight(e) {
+      e.preventDefault();
+      rightPressed = true;
+    }
+    function handleTouchEndRight(e) {
+      e.preventDefault();
+      rightPressed = false;
+    }
+
+    leftTouch.addEventListener("touchstart", handleTouchStartLeft);
+    leftTouch.addEventListener("touchend", handleTouchEndLeft);
+    leftTouch.addEventListener("touchcancel", handleTouchEndLeft);
+
+    rightTouch.addEventListener("touchstart", handleTouchStartRight);
+    rightTouch.addEventListener("touchend", handleTouchEndRight);
+    rightTouch.addEventListener("touchcancel", handleTouchEndRight);
+
+    // Mouse fallback
+    leftTouch.addEventListener("mousedown", () => leftPressed = true);
+    leftTouch.addEventListener("mouseup", () => leftPressed = false);
+    rightTouch.addEventListener("mousedown", () => rightPressed = true);
+    rightTouch.addEventListener("mouseup", () => rightPressed = false);
+
+    startBtn.addEventListener("click", startGame);
+    restartBtn.addEventListener("click", startGame);
+
+    window.addEventListener("resize", () => {
+      resizeCanvas();
+      resetState();
+    });
+
+    resizeCanvas();
+    resetState();
+    loop();
+  </script>
+</body>
+</html>
+
+
+
+
